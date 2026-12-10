@@ -1,56 +1,77 @@
-# Welcome to your Expo app 👋
+# Ndugu — MVP front-end (Expo / React Native)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application de vente et de livraison de légumes et produits locaux au Sénégal, d'après le
+cahier des charges fonctionnel v1.0 (19 novembre 2026).
 
-## Get started
+> **Front-end uniquement.** Aucune API : les données sont fictives (`src/data/mock.ts`) et
+> l'état est conservé sur l'appareil (AsyncStorage). Le store `src/store/AppStore.tsx` joue le
+> rôle de la « base unique » : une action côté back-office est visible tout de suite côté client.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Lancer
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # puis « a » (Android), « i » (iOS) ou « w » (web)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Comptes de démo : n'importe quel numéro sénégalais valide (ex. `77 123 45 67`), code SMS **1234**.
+Le numéro `77 111 22 33` retrouve un compte qui a déjà un historique.
 
-### Other setup steps
+## Ce qui est couvert
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+**Application client** (`src/app/(auth)`, `(tabs)`, `product`, `checkout`, `payment`, `order`, `address`)
+- Inscription / connexion par téléphone + code SMS (renvoi après 30 s)
+- Accueil : recherche, adresse active, bannière pack, catégories, produits à la une
+- Catalogue : catégories, recherche, tri nom / prix, filtre disponibles, 4 états de disponibilité
+- Fiche produit (prix / unité, origine producteur, contenu du pack thiéboudiène)
+- Panier conservé, quantités, frais de livraison forfaitaires, total, articles indisponibles
+- Validation en 3 étapes : adresse (avec repère, zones desservies), créneau (complets masqués), paiement Wave / Orange Money
+- Paiement simulé (succès / échec, changement de moyen), confirmation automatique simulée
+- Suivi par statuts, annulation jusqu'à « En préparation », contact service client, recommander
+- Profil, adresses multiples (une par défaut), notifications, suppression de compte
 
-## Learn more
+**Espace équipe** (`src/app/team`, rôle choisi en démo)
+- Administratrice : tableau de bord (CA du jour, panier moyen, alertes stock)
+- Commandes : filtres statut / zone, changement de statut, bon de préparation, problème, annulation
+- Produits & stocks : prix, prix d'achat / marge, entrées de stock, rupture, masquer, archiver, mouvements
+- Livraisons : affectation simple (zone puis créneau), disponibilité livreurs, réaffectation
+- Écran livreur : arrêts ordonnés, itinéraire, appel, départ, livrée, problème
+- Fournisseurs, clients, paiements & chiffre d'affaires (jour / 7 j / 30 j, export CSV)
 
-To learn more about developing your project with Expo, look at the following resources:
+## Points [À DÉCIDER] du cahier des charges, codés avec une valeur par défaut
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Sujet | Valeur actuelle | Où changer |
+| --- | --- | --- |
+| Frais de livraison (forfait) | 1 000 F | `DELIVERY_FEE` dans `src/data/mock.ts` |
+| Montant minimum | aucun | `MIN_ORDER_AMOUNT` |
+| Seuil d'alerte stock | 5 | `LOW_STOCK_THRESHOLD` |
+| Créneaux | 1 h, 9 h–20 h, délai mini 1 h | `buildSlots()` |
+| Zones desservies | Dakar centre / ouest | `zones` |
+| Annulation client | jusqu'à « En préparation » | `CLIENT_CANCELLABLE` dans `src/utils/format.ts` |
+| Prix du pack | prix fixe 6 000 F | produit `pack-thieb` |
 
-## Join the community
+## Brancher l'API ensuite
 
-Join our community of developers creating universal apps.
+Remplacer les fonctions du store (`placeOrder`, `confirmPayment`, `setOrderStatus`, `adjustStock`,
+`autoAssign`…) par des appels HTTP ; les écrans n'ont pas besoin de changer.
+Les photos produit sont aujourd'hui des emojis sur fond coloré, à remplacer par de vraies photos.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Back-end
+
+Le back-end Supabase (schéma, règles d’accès, fonctions métier, données de test) est dans [`supabase/`](supabase/README.md). Vérification sans Docker : `npm run db:test`.
+
+## Version de test en ligne (GitHub Pages)
+
+La version web est publiée sur GitHub Pages, sous `https://<compte>.github.io/ndugu/`.
+
+```
+npm run deploy
+```
+
+Cette commande construit l'app web (`dist/`) avec l'URL et la clé publique Supabase de `.env.local`,
+puis la publie sur la branche `gh-pages`. Le chemin `/ndugu` est fixé dans `app.json`
+(`experiments.baseUrl`) : il doit correspondre au nom du dépôt GitHub.
+
+Connexion pour les testeurs : numéros de test `77 111 22 33` ou `77 123 45 67`, code `123456`
+(tant qu'aucun fournisseur SMS n'est branché). Le catalogue, le panier et les commandes restent des
+données de démo enregistrées dans le navigateur de chaque testeur.
